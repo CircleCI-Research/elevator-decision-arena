@@ -1,0 +1,42 @@
+version: 2.1
+
+# Two cheap checks that run on every pull request.
+#   runner-tests: the same suite the factory gate runs (cd runner && npm test).
+#   app-syntax:   parses every module under app/js, which no test covers.
+# The repo has no root package.json and no dependencies, so there is nothing to install.
+
+jobs:
+  runner-tests:
+    docker:
+      - image: cimg/node:24.3
+    steps:
+      - checkout
+      - run:
+          name: Runner tests
+          command: cd runner && npm test
+
+  app-syntax:
+    docker:
+      - image: cimg/node:24.3
+    steps:
+      - checkout
+      - run:
+          name: Parse every app module
+          command: |
+            # The app is plain ES modules with no package.json, so copy each file
+            # to .mjs and let node parse it without running it.
+            status=0
+            tmp=$(mktemp -d)
+            for f in $(find app/js -name '*.js' | sort); do
+              cp "$f" "$tmp/check.mjs"
+              if ! node --check "$tmp/check.mjs" 2>"$tmp/err"; then
+                echo "FAIL $f"; sed "s#$tmp/check.mjs#$f#" "$tmp/err"; status=1
+              fi
+            done
+            exit $status
+
+workflows:
+  checks:
+    jobs:
+      - runner-tests
+      - app-syntax
