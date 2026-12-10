@@ -1,0 +1,30 @@
+{
+  "commands": [
+    {
+      "name": "test",
+      "run": "cd runner && npm test",
+      "role": "gate",
+      "timeout": 300,
+      "remote": true
+    }
+  ],
+  "vcs": {
+    "org": "CircleCI-Research",
+    "repo": "elevator-decision-arena"
+  },
+  "validation": {
+    "sidecarImage": "c0cb023d-52c6-4dde-86a5-986ccf35530c"
+  },
+  "orgID": "ed9e5490-d0a9-4790-b3bc-35b91807410f",
+  "environment": {
+    "stack": "javascript",
+    "setup": [
+      {
+        "name": "system",
+        "command": "curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash - && sudo apt-get install -y nodejs --no-install-recommends && sudo rm -rf /var/lib/apt/lists/*"
+      }
+    ],
+    "image": "cimg/node",
+    "image_version": "26.14.0"
+  }
+}
