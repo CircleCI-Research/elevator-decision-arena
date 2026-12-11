@@ -80,7 +80,7 @@ Each differing facet is tagged *being compared*, *comes with the decider*, *brea
   - the mix of up, down and between-floor trips, and a destination hotspot;
   - the heavy share, the chance of pressing an already-lit button, and group arrivals;
   - the parameters of the three scripted events. Event keys are fixed across scenarios (heavy group, car fault, demand spike), so fault pairs, resilience and the SLA lab's normal / failure split work with every scenario. *Equipment failures* makes the fault take down two cars in turn, never leaving the building without a car.
-- **Cards** show what each scenario stresses, the traffic it generates for a chosen building (6 × 3 up to 60 × 10): arrivals over time stacked by direction, scripted-event markers, and destinations by floor. They also show the event descriptions and how often the scenario has been run.
+- **Cards** show what each scenario stresses, the traffic it generates for a chosen building (6 × 3 up to 60 × 10), with that building's floor count next to each name: arrivals over time stacked by direction, scripted-event markers, and destinations by floor. They also show the event descriptions and how often the scenario has been run.
 - **Custom scenarios:** *Duplicate* opens an editor with a live preview. Saving creates a new, read-only, hashed version.
 - **Reproducibility:** a run's definition hash covers its scenario version. Run files and history records of custom scenarios embed the scenario definition, so they replay, verify and rerun even after the scenario is deleted, or on another machine. Morning Wave keeps its original generator and hash key, so runs recorded before the catalog existed still replicate exactly.
 

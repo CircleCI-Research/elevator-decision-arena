@@ -331,7 +331,7 @@
       return `
         <article class="lb-card scn-card" data-card="${s.id}">
           <header>
-            <b>${esc(s.name)}</b>
+            <span class="scn-title"><b>${esc(s.name)}</b> <span class="scn-floors hx-muted">· ${f} floors</span></span>
             <span class="scn-meta"><span class="hx-chip">v${s.version}</span><code>${specHash(s)}</code><span class="scn-kind ${s.builtIn ? '' : 'custom'}">${s.builtIn ? 'Catalog' : 'Custom'}</span></span>
           </header>
           <p class="scn-desc">${esc(s.description ?? '')}</p>

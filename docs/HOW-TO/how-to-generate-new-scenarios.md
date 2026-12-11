@@ -8,7 +8,7 @@ There are two ways to make one. **In the app** is quick, needs no code, and stay
 
 ## In the app
 
-1. **Open Scenarios** (`C`). Each card shows the traffic the scenario generates for the building picked at the top (6 × 3 up to 60 × 10): passenger count, direction shares, heavy share, an arrivals-over-time chart with event markers, destinations by floor, its version and hash, and how often it has run.
+1. **Open Scenarios** (`C`). Each card shows the traffic the scenario generates for the building picked at the top (6 × 3 up to 60 × 10): the building's floor count next to its name, passenger count, direction shares, heavy share, an arrivals-over-time chart with event markers, destinations by floor, its version and hash, and how often it has run.
 2. **Start from the closest scenario.** Press *Duplicate* on its card, or *New scenario* to start from Normal traffic. The editor opens above the catalog.
 3. **Name and describe it.** *Stresses* is a comma-separated list of what it tests, such as `down-peak, queues`. It shows as tags on the card.
 4. **Shape the arrivals:**
