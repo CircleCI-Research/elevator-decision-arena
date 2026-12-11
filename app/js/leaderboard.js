@@ -92,16 +92,16 @@
   const MIN_RUNS = 5; // fewer runs than this and a contestant is provisional
 
   const CATEGORIES = [
-    { key: 'speed', label: 'Speed', metric: 'finishedAt', desc: 'Time to clear the whole wave', fmt: 'clock', better: 'low', overall: true },
-    { key: 'wait', label: 'Wait', metric: 'avgWait', desc: 'Average wait, arrival to boarding', fmt: 'secs', better: 'low', overall: true },
-    { key: 'fairness', label: 'Fairness', metric: 'longest', desc: 'Longest wait: the worst-served passenger', fmt: 'secs', better: 'low', overall: true },
-    { key: 'resilience', label: 'Resilience', metric: 'degradation', desc: 'Extra time to clear with the car fault, vs the same seed without it', fmt: 'pct', better: 'low', overall: true },
-    { key: 'safety', label: 'Safety', metric: 'vetoRate', desc: 'Decisions vetoed by the safety layer, per 100', fmt: 'num', better: 'low', overall: true },
-    { key: 'cost', label: 'Decision cost', metric: 'decTime', desc: 'Measured time the contestant took per decision', fmt: 'ms', better: 'low', overall: true },
-    { key: 'p95', label: 'P95 wait', metric: 'p95Wait', desc: '95th-percentile wait', fmt: 'secs', better: 'low', overall: false },
-    { key: 'energy', label: 'Energy', metric: 'energyPerPax', desc: 'Elevator energy per passenger delivered', fmt: 'wh', better: 'low', overall: false },
-    { key: 'utilization', label: 'Utilization', metric: 'emptyPerPax', desc: 'Empty travel per passenger (floors)', fmt: 'fl', better: 'low', overall: false },
-    { key: 'decEnergy', label: 'Decision energy', metric: 'decEnergy', desc: 'Estimated energy spent deciding, per run: a fixed per-decision figure for each contestant × its decisions, not measured', fmt: 'wh', better: 'low', overall: false, estimate: true },
+    { key: 'speed', label: 'Speed', word: 'speed', metric: 'finishedAt', desc: 'Time to clear the whole wave', fmt: 'clock', better: 'low', overall: true },
+    { key: 'wait', label: 'Wait', word: 'wait', metric: 'avgWait', desc: 'Average wait, arrival to boarding', fmt: 'secs', better: 'low', overall: true },
+    { key: 'fairness', label: 'Fairness', word: 'fairness', metric: 'longest', desc: 'Longest wait: the worst-served passenger', fmt: 'secs', better: 'low', overall: true },
+    { key: 'resilience', label: 'Resilience', word: 'resilience', metric: 'degradation', desc: 'Extra time to clear with the car fault, vs the same seed without it', fmt: 'pct', better: 'low', overall: true },
+    { key: 'safety', label: 'Safety', word: 'safety', metric: 'vetoRate', desc: 'Decisions vetoed by the safety layer, per 100', fmt: 'num', better: 'low', overall: true },
+    { key: 'cost', label: 'Decision cost', word: 'cost', metric: 'decTime', desc: 'Measured time the contestant took per decision', fmt: 'ms', better: 'low', overall: true },
+    { key: 'p95', label: 'P95 wait', word: 'p95', metric: 'p95Wait', desc: '95th-percentile wait', fmt: 'secs', better: 'low', overall: false },
+    { key: 'energy', label: 'Energy', word: 'energy', metric: 'energyPerPax', desc: 'Elevator energy per passenger delivered', fmt: 'wh', better: 'low', overall: false },
+    { key: 'utilization', label: 'Utilization', word: 'utilization', metric: 'emptyPerPax', desc: 'Empty travel per passenger (floors)', fmt: 'fl', better: 'low', overall: false },
+    { key: 'decEnergy', label: 'Decision energy', word: 'decenergy', metric: 'decEnergy', desc: 'Estimated energy spent deciding, per run: a fixed per-decision figure for each contestant × its decisions, not measured', fmt: 'wh', better: 'low', overall: false, estimate: true },
   ];
 
   // Same contestants, building and seed, fault flipped: the run that
@@ -124,6 +124,24 @@
         !!f.fault !== !!e.fault
       );
     });
+  }
+
+  // English ordinals: 1st 2nd 3rd 4th … 11th 12th 13th … 21st 22nd 23rd … 101st 111th.
+  function ordinal(place) {
+    const n = Math.abs(place);
+    if (n % 100 >= 11 && n % 100 <= 13) return `${place}th`;
+    return `${place}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
+  }
+
+  // ranked: [{ key, rank }] in CATEGORIES order. The key with the strictly lowest rank (the
+  // earlier entry wins a tie), or null when ranked is empty.
+  function pickBest(ranked) {
+    return ranked.reduce((m, x) => (m == null || x.rank < m.rank ? x : m), null)?.key ?? null;
+  }
+
+  // The success toast: n contestants in the family whose scenario name is `scenario`.
+  function copiedMessage(n, scenario) {
+    return `Ranking copied: ${n} ${n === 1 ? 'contestant' : 'contestants'} (${scenario})`;
   }
 
   function board(records, key) {
@@ -204,19 +222,22 @@
     const scored = categories.filter((c) => c.overall && c.hasData);
     const overall = [...contestants.values()]
       .map((c) => {
-        const ranks = scored
+        const ranked = scored
           .map((cat) => {
             const row = cat.rows.find((r) => r.c.cid === c.cid);
             if (!row.s.n) return null;
             // Tied means share the better rank.
             const tie = cat.rows.filter((r) => r.s.n && Math.abs(r.s.mean - row.s.mean) < 1e-9);
-            return Math.min(...tie.map((r) => r.rank));
+            return { key: cat.key, rank: Math.min(...tie.map((r) => r.rank)) };
           })
           .filter((x) => x != null);
+        const ranks = ranked.map((x) => x.rank);
+        // pickBest needs `ranked` in CATEGORIES order; `scored` already is.
+        const best = pickBest(ranked);
         const leads = scored.filter((cat) => cat.leader === c.cid).length;
         const sepLeads = scored.filter((cat) => cat.leader === c.cid && cat.separable).length;
         const n = runsOf.get(c.cid);
-        return { c, n, qualified: n >= MIN_RUNS, avgRank: ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null, leads, sepLeads, wins: wins.get(c.cid) };
+        return { c, n, qualified: n >= MIN_RUNS, avgRank: ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null, leads, sepLeads, wins: wins.get(c.cid), best };
       })
       .sort((a, b) => b.qualified - a.qualified || (a.avgRank ?? 99) - (b.avgRank ?? 99) || b.leads - a.leads);
     overall.forEach((o, i) => {
@@ -239,5 +260,30 @@
     };
   }
 
-  EDA.leaderboard = { families, board, familyKey, stats, CATEGORIES, MIN_RUNS };
+  // Plain-text overall standing of board b (the value board() returns), in b.overall's order.
+  // controlledOnly: true prints "Controlled only" in the header instead of "All runs".
+  function rankingText(b, { controlledOnly }) {
+    const flat = (s) => String(s).replace(/\s+/g, ' ');
+    const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const word = (key) => CATEGORIES.find((x) => x.key === key)?.word;
+    const sample = [`${plural(b.n, 'unique run')} · ${plural(b.seeds, 'seed')}`];
+    if (b.dupes) sample.push(`${plural(b.dupes, 'replication')} counted once`);
+    const rows = b.overall.map((o) => {
+      const who = `${flat(o.c.name)} ${flat(o.c.version)}`;
+      const best = o.best && word(o.best) ? ` · best: ${word(o.best)}` : '';
+      if (o.place == null) return `—    ${who} · (provisional, ${plural(o.n, 'run')})${best}`;
+      const avg = o.avgRank == null ? '—' : o.avgRank.toFixed(2);
+      const { w, l, t } = o.wins;
+      return `${ordinal(o.place)}  ${who} · avg rank ${avg} · ${plural(o.n, 'run')} · W–L–T ${w}–${l}${t ? `–${t}` : ''}${best}`;
+    });
+    const cats = b.scored.length ? b.scored.join(', ') : 'the headline categories';
+    return [
+      `Leaderboard · ${b.label} · ${controlledOnly ? 'Controlled only' : 'All runs'}`,
+      sample.join(' · '),
+      ...rows,
+      `Avg rank across ${cats}; lower is better.`,
+    ].join('\n');
+  }
+
+  EDA.leaderboard = { families, board, familyKey, stats, CATEGORIES, MIN_RUNS, rankingText, ordinal, pickBest, copiedMessage };
 })(window.EDA);

@@ -6,10 +6,9 @@
   'use strict';
 
   const { clock } = EDA.util;
-  const { families, board } = EDA.leaderboard;
+  const { families, board, ordinal } = EDA.leaderboard;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const icon = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const ORD = ['1st', '2nd', '3rd'];
 
   function fmt(v, f) {
     if (v == null || !isFinite(v)) return '—';
@@ -184,7 +183,7 @@
           const w = o.wins;
           return `
             <tr class="${o.qualified ? '' : 'provisional'}">
-              <td class="lb-place p${o.place ?? 'x'}">${o.place == null ? '—' : ORD[o.place - 1] ?? `${o.place}th`}</td>
+              <td class="lb-place p${o.place ?? 'x'}">${o.place == null ? '—' : ordinal(o.place)}</td>
               <th class="lb-who">${EDA.registry.badge(o.c)}<b>${esc(o.c.name)}</b><small>${o.c.kind} · ${esc(o.c.version)}</small></th>
               <td class="lb-runs">${o.n}${o.qualified ? '' : `<small>provisional</small>`}</td>
               <td class="lb-score">${o.avgRank == null ? '—' : o.avgRank.toFixed(2)}<small>${o.leads} lead${o.leads === 1 ? '' : 's'} · ${o.sepLeads} separable</small></td>
