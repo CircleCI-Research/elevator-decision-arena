@@ -6,7 +6,7 @@
   'use strict';
 
   const { clock } = EDA.util;
-  const { families, board, ordinal } = EDA.leaderboard;
+  const { families, board, ordinal, rankingText, copiedMessage } = EDA.leaderboard;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const icon = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
@@ -53,10 +53,12 @@
     constructor(host, store, api) {
       this.host = host;
       this.store = store;
-      this.api = api; // { newBatch(def), batches() }
+      this.api = api; // { newBatch(def), batches(), toast(text) }
       this.key = null;
       this.controlledOnly = false; // rank only runs whose lanes were a controlled comparison
       this.renderedKey = null;
+      this.board = null; // the board on screen, or null
+      this.scenario = null;
       host.innerHTML = `
         <header class="hx-head">
           <div>
@@ -68,6 +70,7 @@
               <button data-ctl="all" class="on">All runs</button><button data-ctl="controlled" title="Only runs where exactly one thing differed between the lanes">Controlled only</button>
             </div>
             <label class="au-pick"><span class="sr-only">Experiment family</span><select data-r="fam"></select></label>
+            <button class="btn-ghost" data-r="copy" disabled title="No ranking to copy yet">${icon('copy')}Copy ranking</button>
             <button class="btn-new" data-r="batch">${icon('bolt')}Run benchmark batch</button>
           </div>
         </header>
@@ -89,11 +92,30 @@
         const f = families(this.store.records).find((x) => x.key === this.key);
         this.api.newBatch(f?.def ?? null);
       });
+      this.r.copy.addEventListener('click', () => {
+        if (!this.board) return;
+        const n = this.board.overall.length;
+        const scenario = this.scenario;
+        const text = rankingText(this.board, { controlledOnly: this.controlledOnly });
+        navigator.clipboard.writeText(text).then(
+          () => this.api.toast(copiedMessage(n, scenario)),
+          () => this.api.toast("Couldn't copy the ranking: the browser blocked clipboard access"),
+        );
+      });
     }
 
     enter(key) {
       if (key) this.key = key;
       this.render(true);
+    }
+
+    // Keep the copy button in step with what is on screen: b is the board shown, or null.
+    setCopy(b, scenario) {
+      this.board = b;
+      this.scenario = scenario;
+      const has = !!b && b.overall.length > 0;
+      this.r.copy.disabled = !has;
+      this.r.copy.title = has ? '' : 'No ranking to copy yet';
     }
 
     render(force = false) {
@@ -111,6 +133,7 @@
       if (!fams.length) {
         this.r.fam.innerHTML = '';
         this.r.body.innerHTML = `<div class="hx-empty">${icon('trophy')}<p>${this.controlledOnly && hidden ? 'No controlled comparisons yet.' : 'No finished runs yet.'} Run a benchmark batch to get rankings with confidence intervals.</p></div>${hiddenNote}${this.batchStrip(batches)}`;
+        this.setCopy(null, null);
         return;
       }
       // A batch that just started has no finished runs yet: wait for it
@@ -122,12 +145,14 @@
           .join('')}`;
         this.r.fam.value = this.key;
         this.r.body.innerHTML = `${this.batchStrip(batches)}<div class="hx-empty">${icon('clock')}<p>Batch ${pending.id} is running. Rankings appear as its runs finish.</p></div>`;
+        this.setCopy(null, null);
         return;
       }
       if (!fams.some((f) => f.key === this.key)) this.key = fams[0].key;
       this.r.fam.innerHTML = fams.map((f) => `<option value="${esc(f.key)}">${esc(f.label)} · ${f.n} run${f.n === 1 ? '' : 's'}</option>`).join('');
       this.r.fam.value = this.key;
       const b = board(records, this.key);
+      this.setCopy(b, fams.find((f) => f.key === this.key).def.scenario);
       this.r.body.innerHTML = `
         ${this.batchStrip(batches)}
         ${hiddenNote}

@@ -1248,6 +1248,8 @@ body.view-page .top .controls { order: 0; flex-basis: auto; }
 /* ── Leaderboard ────────────────────────────────────────────────────── */
 
 .lb .hx-tools .btn-new .ico { width: 15px; height: 15px; }
+.lb .hx-tools .btn-ghost { display: inline-flex; align-items: center; gap: 5px; }
+.lb .hx-tools .btn-ghost .ico { width: 15px; height: 15px; }
 .lb-batch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--acc-a); font-size: 12.5px; }
 .lb-batch-bar { flex: 1; min-width: 80px; height: 6px; border-radius: 99px; background: var(--panel-3); overflow: hidden; position: relative; }
 .lb-batch-bar i { position: absolute; inset: 0; background: var(--acc-a); transform-origin: left; transition: transform 0.3s; }
@@ -1572,6 +1574,8 @@ body.view-page .top .controls { order: 0; flex-basis: auto; }
 .btn-new:hover { filter: brightness(1.1); }
 .btn-ghost { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: transparent; font: 600 12.5px var(--font-ui); cursor: pointer; }
 .btn-ghost:hover { background: var(--panel-2); }
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-ghost:disabled:hover { background: transparent; }
 .btn-new:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--acc-a); outline-offset: 2px; }
 
 /* New experiment dialog */

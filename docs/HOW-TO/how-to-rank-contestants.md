@@ -29,6 +29,7 @@ The Leaderboard ranks contestants **within one experiment family**: runs that sh
    | Decision energy | an **estimate** (a fixed figure per decision × decisions), shown without an interval or a leader | no |
 
    Lower is better in every category.
+6. **Share it.** *Copy ranking* puts the overall standing on the clipboard as plain text, with each contestant's best category, for the family and filter on screen.
 
 ## Reading it correctly
 

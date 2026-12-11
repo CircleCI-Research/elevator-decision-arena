@@ -1085,6 +1085,7 @@
     },
   });
   S.leaderboard = new EDA.LeaderboardView($('view-leaderboard'), store, {
+    toast,
     newBatch(def) {
       openNewExperiment();
       if (def) Object.assign(draft, { floors: def.floors, cars: def.cars, events: { ...def.events } });

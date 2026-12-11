@@ -120,6 +120,7 @@ Records live in this browser's `localStorage` (`eda-history-v1`, newest 200). If
 - A category's leader is called **separable** only when the intervals don't overlap. Otherwise it says "ahead · not separable".
 - **More metrics** (shown, not ranked): P95 wait, energy per passenger, empty travel per passenger, decision energy. Decision energy is an estimate (see *Known limitations*), so it shows no interval and no leader.
 - **Overall** = average rank across the headline categories that have data for everyone, with equal weights and the formula printed on the page, alongside head-to-head W–L–T and how many leads are separable. It never replaces the categories.
+- **Copy ranking** copies the overall standing on screen to the clipboard as plain text, with each contestant's best category, for the family and filter shown.
 
 ## SLA lab
 
